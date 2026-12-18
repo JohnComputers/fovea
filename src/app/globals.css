@@ -1,26 +1,206 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Colour themes. Body text is above 7:1; accents, muted text and status colours are above 4.5:1. */
+:root,
+[data-theme="light"] {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #efede6;
+  --border: #e3e0d7;
+  --text: #1a1b1e;
+  --text-muted: #5b5d64;
+  --text-faint: #8a8c92;
+  --accent: #c8401f;
+  --chart: #c8401f;
+  --accent-strong: #a9341a;
+  --accent-soft: #fbe4dc;
+  --success: #2f7a4d;
+  --warning: #9a6200;
+  --danger: #bd3328;
+  --shadow: 0 1px 2px rgb(24 20 16 / 0.05), 0 6px 20px rgb(24 20 16 / 0.06);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0f1012;
+  --surface: #17181b;
+  --surface-2: #202125;
+  --border: #2b2d32;
+  --text: #ecebe6;
+  --text-muted: #a4a5aa;
+  --text-faint: #7a7b81;
+  --accent: #ff6a4d;
+  --chart: #fa6446;
+  --accent-strong: #ff8a72;
+  --accent-soft: #3b1f19;
+  --success: #5cc78a;
+  --warning: #e3aa45;
+  --danger: #ff6d61;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}
+
+[data-theme="sepia"] {
+  --bg: #f3ead7;
+  --surface: #faf4e6;
+  --surface-2: #ebe0c9;
+  --border: #ddcfb4;
+  --text: #3a2e21;
+  --text-muted: #6b5946;
+  --text-faint: #94806a;
+  --accent: #a63f22;
+  --chart: #a63f22;
+  --accent-strong: #8a331b;
+  --accent-soft: #f0d9c9;
+  --success: #44692f;
+  --warning: #86590b;
+  --danger: #a63828;
+  --shadow: 0 1px 2px rgb(70 50 25 / 0.08), 0 6px 20px rgb(70 50 25 / 0.08);
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-chart: var(--chart);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --shadow-card: var(--shadow);
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-literata), ui-serif, Georgia, "Times New Roman", serif;
+  --font-reader: var(--font-atkinson), var(--font-ui), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-rise: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-toast-in: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-ui), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+
+  /* Stop the page behind an open sheet from scrolling (iOS ignores the modal for scrolling). */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(92dvh, 100%);
+    padding: 0;
+    overflow: hidden;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .sheet[open] {
+    animation: rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  @media (min-width: 768px) {
+    .sheet {
+      inset: 0;
+      margin: auto;
+      width: min(32rem, calc(100% - 2rem));
+      height: fit-content;
+      max-height: min(85dvh, 100%);
+      border-radius: 1.5rem;
+    }
+
+    .sheet[data-wide] {
+      width: min(46rem, calc(100% - 2rem));
+    }
+  }
+
+  .range {
+    width: 100%;
+    height: 2rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
